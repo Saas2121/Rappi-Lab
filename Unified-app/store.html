@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RappiLab — Mi Tienda</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">🍔 RappiLab</span>
+  <div class="nav-right">
+    <span class="nav-role">Tienda</span>
+    <span class="nav-user" id="navUser"></span>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn">Salir</button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="overview">Mi tienda</button>
+    <button class="tab-btn" data-tab="products">Productos</button>
+    <button class="tab-btn" data-tab="orders">Órdenes</button>
+  </div>
+
+  <!-- TAB: MI TIENDA -->
+  <div id="tab-overview">
+    <div id="storeStatusCard" class="card">
+      <p style="color:var(--muted)">Cargando...</p>
+    </div>
+  </div>
+
+  <!-- TAB: PRODUCTOS -->
+  <div id="tab-products" class="hidden">
+    <div class="card" style="margin-bottom:20px">
+      <p class="section-title">Crear producto</p>
+      <div id="productAlert" class="alert alert-error hidden"></div>
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="prodName" placeholder="Hamburguesa clásica" />
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <input type="text" id="prodDesc" placeholder="Pan, carne, queso..." />
+      </div>
+      <div class="form-group">
+        <label>Precio (COP)</label>
+        <input type="number" id="prodPrice" placeholder="15000" min="0" />
+      </div>
+      <button class="btn btn-primary" id="createProductBtn">+ Crear producto</button>
+    </div>
+
+    <p class="section-title">Mis productos</p>
+    <div id="productsList" class="grid-2"></div>
+  </div>
+
+  <!-- TAB: ÓRDENES -->
+  <div id="tab-orders" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <p class="section-title" style="margin-bottom:0">Órdenes entrantes</p>
+      <button class="btn btn-ghost btn-sm" id="refreshOrdersBtn">↻ Actualizar</button>
+    </div>
+    <div class="card" id="ordersList">
+      <p style="color:var(--muted)">Cargando...</p>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+  import { requireAuth, clearSession } from './src/utils/auth.js';
+
+  const { token, user } = requireAuth();
+  if (user?.role !== 'store') { clearSession(); window.location.href = 'index.html'; }
+
+  document.getElementById('navUser').textContent = user.name;
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    clearSession(); window.location.href = 'index.html';
+  });
+
+  const API = 'http://localhost:1234';
+  let myStore = null;
+
+  function headers(json = true) {
+    const h = { Authorization: `Bearer ${token}` };
+    if (json) h['Content-Type'] = 'application/json';
+    return h;
+  }
+
+  // ---- Tabs ----
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      ['overview', 'products', 'orders'].forEach(t =>
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab)
+      );
+      if (tab === 'products' && myStore) loadProducts();
+      if (tab === 'orders'   && myStore) loadOrders();
+    });
+  });
+
+  document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrders);
+
+  // ---- Cargar tienda ----
+  async function loadMyStore() {
+    try {
+      const res = await fetch(`${API}/stores/my`, { headers: headers() });
+      myStore   = await res.json();
+      renderStoreCard();
+    } catch {
+      document.getElementById('storeStatusCard').innerHTML =
+        '<p style="color:var(--danger)">Error cargando tu tienda</p>';
+    }
+  }
+
+  function renderStoreCard() {
+    document.getElementById('storeStatusCard').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:22px">${myStore.name}</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:4px">Propietario: ${user.name}</div>
+        </div>
+        <div class="toggle-wrap">
+          <span style="font-size:13px;color:var(--muted)" id="storeStatusLabel">
+            ${myStore.is_open ? 'Abierta' : 'Cerrada'}
+          </span>
+          <label class="switch">
+            <input type="checkbox" id="storeToggle" ${myStore.is_open ? 'checked' : ''} />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('storeToggle').addEventListener('change', async (e) => {
+      const isOpen = e.target.checked;
+      try {
+        const res  = await fetch(`${API}/stores/${myStore.id}/status`, {
+          method: 'PATCH',
+          headers: headers(),
+          body: JSON.stringify({ isOpen }),
+        });
+        const data = await res.json();
+        myStore.is_open = data.is_open;
+        document.getElementById('storeStatusLabel').textContent =
+          data.is_open ? 'Abierta' : 'Cerrada';
+      } catch {
+        alert('Error al cambiar estado');
+        e.target.checked = !isOpen;
+      }
+    });
+  }
+
+  // ---- Productos ----
+  async function loadProducts() {
+    const container = document.getElementById('productsList');
+    try {
+      const res      = await fetch(`${API}/stores/${myStore.id}/products`, { headers: headers() });
+      const products = await res.json();
+
+      if (!products.length) {
+        container.innerHTML = '<div class="empty-state"><p>No tienes productos aún</p></div>';
+        return;
+      }
+
+      container.innerHTML = products.map(p => `
+        <div class="card">
+          <div style="font-size:30px;margin-bottom:10px">🍽️</div>
+          <div style="font-weight:700;font-size:15px;margin-bottom:2px">${p.name}</div>
+          <div style="color:var(--muted);font-size:13px;margin-bottom:10px">${p.description || '—'}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-weight:700;color:var(--primary);font-size:17px">
+              $${Number(p.price).toLocaleString('es-CO')}
+            </span>
+            <span class="badge ${p.is_available ? 'badge-green' : 'badge-red'}">
+              ${p.is_available ? 'Disponible' : 'Agotado'}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    } catch {
+      container.innerHTML = '<p style="color:var(--danger)">Error cargando productos</p>';
+    }
+  }
+
+  document.getElementById('createProductBtn').addEventListener('click', async () => {
+    const name    = document.getElementById('prodName').value.trim();
+    const desc    = document.getElementById('prodDesc').value.trim();
+    const price   = parseFloat(document.getElementById('prodPrice').value);
+    const alertEl = document.getElementById('productAlert');
+
+    if (!name || !price) {
+      alertEl.textContent = 'Nombre y precio son obligatorios';
+      alertEl.classList.remove('hidden');
+      return;
+    }
+
+    try {
+      const res  = await fetch(`${API}/products`, {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ name, description: desc, price }),
+      });
+      const data = await res.json();
+      if (!res.ok) { alertEl.textContent = data.message; alertEl.classList.remove('hidden'); return; }
+
+      document.getElementById('prodName').value  = '';
+      document.getElementById('prodDesc').value  = '';
+      document.getElementById('prodPrice').value = '';
+      alertEl.classList.add('hidden');
+      loadProducts();
+    } catch {
+      alertEl.textContent = 'Error al crear producto';
+      alertEl.classList.remove('hidden');
+    }
+  });
+
+  // ---- Órdenes ----
+  const STATUS = {
+    created:            { label: 'Nueva',           badge: 'badge-orange' },
+    accepted_by_store:  { label: 'Aceptada',         badge: 'badge-green'  },
+    ready_for_delivery: { label: 'Lista para envío', badge: 'badge-green'  },
+    taken_by_delivery:  { label: 'En camino',        badge: 'badge-gray'   },
+    delivered:          { label: 'Entregada',        badge: 'badge-gray'   },
+    cancelled:          { label: 'Cancelada',        badge: 'badge-red'    },
+  };
+
+  async function loadOrders() {
+    const container = document.getElementById('ordersList');
+    container.innerHTML = '<p style="color:var(--muted)">Cargando...</p>';
+    try {
+      const res    = await fetch(`${API}/stores/${myStore.id}/orders`, { headers: headers() });
+      const orders = await res.json();
+
+      if (!orders.length) {
+        container.innerHTML = '<div class="empty-state"><p>Sin órdenes todavía</p></div>';
+        return;
+      }
+
+      container.innerHTML = orders.map(o => {
+        const s = STATUS[o.status] || { label: o.status, badge: 'badge-gray' };
+        return `
+          <div class="order-row">
+            <div>
+              <div class="order-id">Orden #${o.id}</div>
+              <div class="order-meta">${o.consumer_name} · $${Number(o.total).toLocaleString('es-CO')}</div>
+              <div class="order-meta">📍 ${o.delivery_address}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+              <span class="badge ${s.badge}">${s.label}</span>
+              ${o.status === 'created' ? `
+                <button class="btn btn-primary btn-sm" onclick="changeStatus(${o.id},'accepted_by_store')">
+                  Aceptar
+                </button>` : ''}
+              ${o.status === 'accepted_by_store' ? `
+                <button class="btn btn-ghost btn-sm" onclick="changeStatus(${o.id},'ready_for_delivery')">
+                  Marcar lista
+                </button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch {
+      container.innerHTML = '<p style="color:var(--danger)">Error cargando órdenes</p>';
+    }
+  }
+
+  window.changeStatus = async (orderId, status) => {
+    await fetch(`${API}/orders/${orderId}/status`, {
+      method: 'PATCH',
+      headers: headers(),
+      body: JSON.stringify({ status }),
+    });
+    loadOrders();
+  };
+
+  loadMyStore();
+</script>
+</body>
+</html>

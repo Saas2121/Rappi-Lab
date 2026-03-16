@@ -1,0 +1,11 @@
+import { CreateOrderDTO } from './orders.dto';
+import { OrderStatus } from '../../common/types';
+export declare function createOrder(consumerId: number, data: CreateOrderDTO): Promise<any>;
+export declare function getMyOrders(consumerId: number): Promise<any[]>;
+export declare function getOrdersByStore(storeId: number, userId: number): Promise<any[]>;
+export declare function getAvailableOrders(): Promise<any[]>;
+export declare function getMyDeliveries(deliveryUserId: number): Promise<any[]>;
+export declare function getOrderById(orderId: number): Promise<any>;
+export declare function acceptOrder(orderId: number, deliveryUserId: number): Promise<any>;
+export declare function updateStatus(orderId: number, status: OrderStatus): Promise<any>;
+export declare function declineOrder(orderId: number, deliveryUserId: number): Promise<any>;

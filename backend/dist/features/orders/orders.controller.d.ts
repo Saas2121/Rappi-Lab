@@ -1,0 +1,10 @@
+import { Request, ResponseToolkit } from '@hapi/hapi';
+export declare function createOrderHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function getMyOrdersHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function getOrdersByStoreHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function getAvailableOrdersHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function getMyDeliveriesHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function getOrderByIdHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function acceptOrderHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function updateOrderStatusHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function declineOrderHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
