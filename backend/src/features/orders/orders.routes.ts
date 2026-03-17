@@ -9,6 +9,7 @@ import {
   acceptOrderHandler,
   declineOrderHandler,
   updateOrderStatusHandler,
+  markDeliveredHandler,
 } from './orders.controller';
 
 export function registerOrdersRoutes(server: Server) {
@@ -84,6 +85,15 @@ export function registerOrdersRoutes(server: Server) {
         pre: [{ method: authenticate }, { method: requireRole('delivery') }],
       },
       handler: declineOrderHandler,
+    },
+    // Delivery marca la orden como entregada
+    {
+      method: 'PATCH',
+      path: '/orders/{id}/delivered',
+      options: {
+        pre: [{ method: authenticate }, { method: requireRole('delivery') }],
+      },
+      handler: markDeliveredHandler,
     },
   ]);
 }

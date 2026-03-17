@@ -7,7 +7,6 @@ exports.findUserByEmail = findUserByEmail;
 exports.createUser = createUser;
 exports.createStore = createStore;
 const database_1 = __importDefault(require("../../config/database"));
-// El repository es el único que habla con la base de datos
 async function findUserByEmail(email) {
     const result = await database_1.default.query('SELECT * FROM users WHERE email = $1', [email]);
     return result.rows[0] || null;

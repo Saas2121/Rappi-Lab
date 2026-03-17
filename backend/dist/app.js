@@ -17,16 +17,14 @@ async function createServer() {
         host: '0.0.0.0',
         routes: {
             cors: {
-                origin: ['*'], // En producción pon aquí los dominios exactos
+                origin: ['*'],
             },
         },
     });
-    // Registrar todas las rutas de cada feature
     (0, auth_routes_1.registerAuthRoutes)(server);
     (0, stores_routes_1.registerStoresRoutes)(server);
     (0, products_routes_1.registerProductsRoutes)(server);
     (0, orders_routes_1.registerOrdersRoutes)(server);
-    // Ruta de health check para saber si el servidor está vivo
     server.route({
         method: 'GET',
         path: '/health',

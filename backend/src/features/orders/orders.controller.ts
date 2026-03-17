@@ -84,6 +84,17 @@ export async function updateOrderStatusHandler(req: Request, h: ResponseToolkit)
   }
 }
 
+export async function markDeliveredHandler(req: Request, h: ResponseToolkit) {
+  try {
+    const user    = (req.auth.credentials as any).user;
+    const orderId = parseInt(req.params.id);
+    const order   = await ordersService.markDelivered(orderId, user.userId);
+    return h.response(order).code(200);
+  } catch (err: any) {
+    return h.response({ message: err.message }).code(400);
+  }
+}
+
 export async function declineOrderHandler(req: Request, h: ResponseToolkit) {
   try {
     const user = (req.auth.credentials as any).user;

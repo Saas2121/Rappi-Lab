@@ -40,6 +40,7 @@ exports.getAvailableOrders = getAvailableOrders;
 exports.getMyDeliveries = getMyDeliveries;
 exports.getOrderById = getOrderById;
 exports.acceptOrder = acceptOrder;
+exports.markDelivered = markDelivered;
 exports.updateStatus = updateStatus;
 exports.declineOrder = declineOrder;
 const ordersRepository = __importStar(require("./orders.repository"));
@@ -115,6 +116,18 @@ async function acceptOrder(orderId, deliveryUserId) {
         throw new Error('Esta orden no está disponible para tomar');
     }
     return ordersRepository.assignDelivery(orderId, deliveryUserId);
+}
+async function markDelivered(orderId, deliveryUserId) {
+    const order = await ordersRepository.getOrderById(orderId);
+    if (!order)
+        throw new Error('Orden no encontrada');
+    if (order.delivery_user_id !== deliveryUserId) {
+        throw new Error('No puedes marcar como entregada una orden que no es tuya');
+    }
+    if (order.status !== 'taken_by_delivery') {
+        throw new Error('La orden debe estar en camino para marcarla como entregada');
+    }
+    return ordersRepository.updateOrderStatus(orderId, 'delivered');
 }
 async function updateStatus(orderId, status) {
     const allowed = ['accepted_by_store', 'ready_for_delivery', 'cancelled'];

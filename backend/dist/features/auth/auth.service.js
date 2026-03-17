@@ -41,40 +41,30 @@ exports.login = login;
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const authRepository = __importStar(require("./auth.repository"));
-// El service tiene la lógica de negocio
-// No sabe nada de HTTP, solo de reglas del dominio
 async function register(data) {
-    // Verificar que el email no esté en uso
     const existing = await authRepository.findUserByEmail(data.email);
     if (existing) {
         throw new Error('El email ya está registrado');
     }
-    // Validar que si es store, venga el storeName
     if (data.role === 'store' && !data.storeName) {
         throw new Error('Se requiere el nombre de la tienda');
     }
-    // Hashear la contraseña (nunca la guardamos en texto plano)
     const hashedPassword = await bcrypt_1.default.hash(data.password, 10);
-    // Crear el usuario
     const user = await authRepository.createUser({ ...data, hashedPassword });
-    // Si es tienda, crear la tienda asociada
     if (data.role === 'store' && data.storeName) {
         await authRepository.createStore(user.id, data.storeName);
     }
     return user;
 }
 async function login(data) {
-    // Buscar usuario
     const user = await authRepository.findUserByEmail(data.email);
     if (!user) {
         throw new Error('Credenciales inválidas');
     }
-    // Verificar contraseña
     const passwordMatch = await bcrypt_1.default.compare(data.password, user.password);
     if (!passwordMatch) {
         throw new Error('Credenciales inválidas');
     }
-    // Generar token JWT
     const token = jsonwebtoken_1.default.sign({ userId: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '1d' });
     return {
         token,

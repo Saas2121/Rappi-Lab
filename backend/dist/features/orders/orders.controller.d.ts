@@ -7,4 +7,5 @@ export declare function getMyDeliveriesHandler(req: Request, h: ResponseToolkit)
 export declare function getOrderByIdHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
 export declare function acceptOrderHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
 export declare function updateOrderStatusHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
+export declare function markDeliveredHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;
 export declare function declineOrderHandler(req: Request, h: ResponseToolkit): Promise<import("@hapi/hapi").ResponseObject>;

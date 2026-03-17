@@ -20,7 +20,6 @@ async function createOrder(data) {
     return result.rows[0];
 }
 async function createOrderItems(orderId, items) {
-    // Insertamos cada item de la orden
     for (const item of items) {
         await database_1.default.query(`INSERT INTO order_items (order_id, product_id, quantity, unit_price, subtotal)
        VALUES ($1, $2, $3, $4, $5)`, [orderId, item.productId, item.quantity, item.unitPrice, item.subtotal]);
@@ -42,7 +41,6 @@ async function getOrdersByStore(storeId) {
      ORDER BY o.created_at DESC`, [storeId]);
     return result.rows;
 }
-// Órdenes disponibles para que el repartidor tome
 async function getAvailableOrders() {
     const result = await database_1.default.query(`SELECT o.*, s.name AS store_name, u.name AS consumer_name
      FROM orders o
@@ -68,7 +66,6 @@ async function getOrderById(orderId) {
      WHERE o.id = $1`, [orderId]);
     if (!orderResult.rows[0])
         return null;
-    // También traemos los items de la orden
     const itemsResult = await database_1.default.query(`SELECT oi.*, p.name AS product_name
      FROM order_items oi
      JOIN products p ON oi.product_id = p.id

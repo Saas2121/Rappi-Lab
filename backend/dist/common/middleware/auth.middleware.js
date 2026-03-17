@@ -6,8 +6,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.authenticate = authenticate;
 exports.requireRole = requireRole;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
-// Verifica que el token JWT sea válido
-// Lo usamos como lifecycle method en las rutas que requieren auth
 function authenticate(req, h) {
     const authHeader = req.headers.authorization;
     if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
@@ -23,8 +21,6 @@ function authenticate(req, h) {
         return h.response({ message: 'Token inválido o expirado' }).code(401).takeover();
     }
 }
-// Verifica que el usuario tenga el rol correcto
-// Uso: requireRole('consumer') o requireRole('store', 'delivery')
 function requireRole(...roles) {
     return (req, h) => {
         const credentials = req.auth.credentials;

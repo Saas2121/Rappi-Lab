@@ -5,9 +5,12 @@ import { CreateOrderDTO } from './orders.dto';
 import { OrderStatus } from '../../common/types';
 
 export async function createOrder(consumerId: number, data: CreateOrderDTO) {
+  // Verificar que la tienda existe y está abierta
   const store = await storesRepository.getStoreById(data.storeId);
   if (!store) throw new Error('Tienda no encontrada');
   if (!store.is_open) throw new Error('La tienda está cerrada');
+
+  // Calcular el total verificando cada producto
   let total = 0;
   const itemsWithPrice: { productId: number; quantity: number; unitPrice: number; subtotal: number }[] = [];
 
@@ -28,6 +31,7 @@ export async function createOrder(consumerId: number, data: CreateOrderDTO) {
     });
   }
 
+  // Crear la orden
   const order = await ordersRepository.createOrder({
     consumerId,
     storeId: data.storeId,
@@ -36,6 +40,7 @@ export async function createOrder(consumerId: number, data: CreateOrderDTO) {
     total,
   });
 
+  // Crear los items
   await ordersRepository.createOrderItems(order.id, itemsWithPrice);
 
   return order;
@@ -75,6 +80,18 @@ export async function acceptOrder(orderId: number, deliveryUserId: number) {
     throw new Error('Esta orden no está disponible para tomar');
   }
   return ordersRepository.assignDelivery(orderId, deliveryUserId);
+}
+
+export async function markDelivered(orderId: number, deliveryUserId: number) {
+  const order = await ordersRepository.getOrderById(orderId);
+  if (!order) throw new Error('Orden no encontrada');
+  if (order.delivery_user_id !== deliveryUserId) {
+    throw new Error('No puedes marcar como entregada una orden que no es tuya');
+  }
+  if (order.status !== 'taken_by_delivery') {
+    throw new Error('La orden debe estar en camino para marcarla como entregada');
+  }
+  return ordersRepository.updateOrderStatus(orderId, 'delivered');
 }
 
 export async function updateStatus(orderId: number, status: OrderStatus) {

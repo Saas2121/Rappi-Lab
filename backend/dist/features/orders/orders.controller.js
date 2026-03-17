@@ -41,6 +41,7 @@ exports.getMyDeliveriesHandler = getMyDeliveriesHandler;
 exports.getOrderByIdHandler = getOrderByIdHandler;
 exports.acceptOrderHandler = acceptOrderHandler;
 exports.updateOrderStatusHandler = updateOrderStatusHandler;
+exports.markDeliveredHandler = markDeliveredHandler;
 exports.declineOrderHandler = declineOrderHandler;
 const ordersService = __importStar(require("./orders.service"));
 async function createOrderHandler(req, h) {
@@ -120,6 +121,17 @@ async function updateOrderStatusHandler(req, h) {
         const orderId = parseInt(req.params.id);
         const { status } = req.payload;
         const order = await ordersService.updateStatus(orderId, status);
+        return h.response(order).code(200);
+    }
+    catch (err) {
+        return h.response({ message: err.message }).code(400);
+    }
+}
+async function markDeliveredHandler(req, h) {
+    try {
+        const user = req.auth.credentials.user;
+        const orderId = parseInt(req.params.id);
+        const order = await ordersService.markDelivered(orderId, user.userId);
         return h.response(order).code(200);
     }
     catch (err) {

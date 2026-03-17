@@ -7,5 +7,6 @@ export declare function getAvailableOrders(): Promise<any[]>;
 export declare function getMyDeliveries(deliveryUserId: number): Promise<any[]>;
 export declare function getOrderById(orderId: number): Promise<any>;
 export declare function acceptOrder(orderId: number, deliveryUserId: number): Promise<any>;
+export declare function markDelivered(orderId: number, deliveryUserId: number): Promise<any>;
 export declare function updateStatus(orderId: number, status: OrderStatus): Promise<any>;
 export declare function declineOrder(orderId: number, deliveryUserId: number): Promise<any>;
