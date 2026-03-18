@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { RegisterDTO, LoginDTO } from './auth.dto';
 import * as authRepository from './auth.repository';
