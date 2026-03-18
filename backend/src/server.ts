@@ -1,15 +1,11 @@
-import { createServer } from './app';
+import app from './app';
 
-async function start() {
-  try {
-    const server = await createServer();
-    await server.start();
-    console.log(`\n🚀 Servidor corriendo en: ${server.info.uri}`);
-    console.log(`   Health check: ${server.info.uri}/health\n`);
-  } catch (err) {
-    console.error('Error al iniciar el servidor:', err);
-    process.exit(1);
-  }
-}
+const PORT = process.env.PORT || 1234;
 
-start();
+app.listen(PORT, () => {
+  console.log(`\n🚀 Servidor corriendo en: http://localhost:${PORT}`);
+  console.log(`   Health check: http://localhost:${PORT}/health\n`);
+});
+
+// Exportamos app para Vercel serverless
+export default app;
