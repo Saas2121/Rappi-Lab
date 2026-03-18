@@ -29,7 +29,7 @@ export const api = {
   getStore:     (id: number) => request<any>('GET', `/stores/${id}`),
   getMyStore:   ()         => request<any>('GET', '/stores/my'),
   toggleStatus: (id: number, isOpen: boolean) =>
-    request('PATCH', `/stores/${id}/status`, { isOpen }),
+    request<any>('PATCH', `/stores/${id}/status`, { isOpen }),
 
   // Products
   getProducts:   (storeId: number) => request<any[]>('GET', `/stores/${storeId}/products`),

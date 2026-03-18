@@ -18,11 +18,13 @@ const STATUS: Record<string, { label: string; color: string }> = {
 };
 
 export default function StorePage({ user, onLogout }: { user: any; onLogout: () => void }) {
-  const [tab, setTab]           = useState('overview');
-  const [store, setStore]       = useState<any>(null);
-  const [products, setProducts] = useState<any[]>([]);
-  const [orders, setOrders]     = useState<any[]>([]);
-  const [loadingStore, setLoadingStore] = useState(true);
+  const [tab, setTab]               = useState('overview');
+  const [store, setStore]           = useState<any>(null);
+  const [products, setProducts]     = useState<any[]>([]);
+  const [orders, setOrders]         = useState<any[]>([]);
+  const [loadingStore, setLoadingStore]     = useState(true);
+  const [loadingProducts, setLoadingProducts] = useState(false);
+  const [loadingOrders, setLoadingOrders]   = useState(false);
 
   // Product form
   const [prodName, setProdName]   = useState('');
@@ -36,17 +38,39 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
     try {
       const s = await api.getMyStore();
       setStore(s);
-    } finally { setLoadingStore(false); }
+    } catch (e: any) {
+      console.error(e.message);
+    } finally {
+      setLoadingStore(false);
+    }
   }
 
   async function loadProducts() {
     if (!store) return;
-    setProducts(await api.getProducts(store.id));
+    setLoadingProducts(true);
+    setProducts([]);
+    try {
+      const data = await api.getProducts(store.id);
+      setProducts(data);
+    } catch (e: any) {
+      console.error(e.message);
+    } finally {
+      setLoadingProducts(false);
+    }
   }
 
   async function loadOrders() {
     if (!store) return;
-    setOrders(await api.getStoreOrders(store.id));
+    setLoadingOrders(true);
+    setOrders([]);
+    try {
+      const data = await api.getStoreOrders(store.id);
+      setOrders(data);
+    } catch (e: any) {
+      console.error(e.message);
+    } finally {
+      setLoadingOrders(false);
+    }
   }
 
   function handleTabChange(id: string) {
@@ -57,8 +81,12 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
 
   async function toggleStatus(e: React.ChangeEvent<HTMLInputElement>) {
     const isOpen = e.target.checked;
-    const updated = await api.toggleStatus(store.id, isOpen);
-    setStore({ ...store, is_open: updated.is_open });
+    try {
+      const updated = await api.toggleStatus(store.id, isOpen);
+      setStore({ ...store, is_open: updated.is_open });
+    } catch (e: any) {
+      console.error(e.message);
+    }
   }
 
   async function createProduct() {
@@ -68,12 +96,18 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
       await api.createProduct({ name: prodName, description: prodDesc, price: parseFloat(prodPrice) });
       setProdName(''); setProdDesc(''); setProdPrice('');
       loadProducts();
-    } catch (e: any) { setProdError(e.message); }
+    } catch (e: any) {
+      setProdError(e.message);
+    }
   }
 
   async function changeStatus(orderId: number, status: string) {
-    await api.updateStatus(orderId, status);
-    loadOrders();
+    try {
+      await api.updateStatus(orderId, status);
+      loadOrders();
+    } catch (e: any) {
+      console.error(e.message);
+    }
   }
 
   const fmt = (n: number) => Number(n).toLocaleString('es-CO');
@@ -97,7 +131,9 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
                 </div>
                 {/* Toggle */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>{store.is_open ? 'Abierta' : 'Cerrada'}</span>
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+                    {store.is_open ? 'Abierta' : 'Cerrada'}
+                  </span>
                   <label style={{ position: 'relative', display: 'inline-block', width: 50, height: 27 }}>
                     <input type="checkbox" checked={store.is_open} onChange={toggleStatus}
                       style={{ opacity: 0, width: 0, height: 0 }} />
@@ -108,7 +144,8 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
                     }}>
                       <span style={{
                         position: 'absolute', width: 19, height: 19, borderRadius: '50%',
-                        background: 'white', top: 4, left: store.is_open ? 27 : 4, transition: '.25s',
+                        background: 'white', top: 4,
+                        left: store.is_open ? 27 : 4, transition: '.25s',
                       }} />
                     </span>
                   </label>
@@ -122,9 +159,10 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
         {tab === 'products' && (
           <>
             <Card style={{ marginBottom: 20 }}>
-              <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
-                Crear producto
-              </p>
+              <p style={{
+                fontSize: 12, fontWeight: 700, color: 'var(--muted)',
+                textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16,
+              }}>Crear producto</p>
               <Alert type="error">{prodError}</Alert>
               <Input label="Nombre"      value={prodName}  onChange={e => setProdName(e.target.value)}  placeholder="Hamburguesa clásica" />
               <Input label="Descripción" value={prodDesc}  onChange={e => setProdDesc(e.target.value)}  placeholder="Pan, carne, queso..." />
@@ -132,10 +170,17 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
               <Btn onClick={createProduct}>+ Crear producto</Btn>
             </Card>
 
-            <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 16 }}>
-              Mis productos
-            </p>
-            {products.length === 0 ? <EmptyState icon="🍽️" message="No tienes productos aún" /> : (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <p style={{
+                fontSize: 12, fontWeight: 700, color: 'var(--muted)',
+                textTransform: 'uppercase', letterSpacing: '0.06em',
+              }}>Mis productos</p>
+              <Btn variant="ghost" size="sm" onClick={loadProducts}>↻ Actualizar</Btn>
+            </div>
+
+            {loadingProducts ? <Spinner /> : products.length === 0 ? (
+              <EmptyState icon="🍽️" message="No tienes productos aún" />
+            ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 16 }}>
                 {products.map(p => (
                   <Card key={p.id}>
@@ -144,7 +189,9 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
                     <div style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 10 }}>{p.description || '—'}</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontWeight: 700, color: 'var(--primary)', fontSize: 17 }}>${fmt(p.price)}</span>
-                      <Badge color={p.is_available ? 'green' : 'red'}>{p.is_available ? 'Disponible' : 'Agotado'}</Badge>
+                      <Badge color={p.is_available ? 'green' : 'red'}>
+                        {p.is_available ? 'Disponible' : 'Agotado'}
+                      </Badge>
                     </div>
                   </Card>
                 ))}
@@ -159,17 +206,23 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
               <Btn variant="ghost" size="sm" onClick={loadOrders}>↻ Actualizar</Btn>
             </div>
-            {orders.length === 0 ? <EmptyState icon="📋" message="Sin órdenes todavía" /> : (
+
+            {loadingOrders ? <Spinner /> : orders.length === 0 ? (
+              <EmptyState icon="📋" message="Sin órdenes todavía" />
+            ) : (
               <Card>
                 {orders.map(o => {
                   const s = STATUS[o.status] || { label: o.status, color: 'gray' };
                   return (
                     <div key={o.id} style={{
                       padding: '16px 0', borderBottom: '1px solid var(--border)',
-                      display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12,
+                      display: 'flex', justifyContent: 'space-between',
+                      alignItems: 'flex-start', gap: 12,
                     }}>
                       <div>
-                        <div style={{ fontFamily: 'Syne,sans-serif', fontWeight: 700, fontSize: 17 }}>Orden #{o.id}</div>
+                        <div style={{ fontFamily: 'Syne,sans-serif', fontWeight: 700, fontSize: 17 }}>
+                          Orden #{o.id}
+                        </div>
                         <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>
                           {o.consumer_name} · ${fmt(o.total)}
                         </div>
@@ -178,7 +231,9 @@ export default function StorePage({ user, onLogout }: { user: any; onLogout: () 
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
                         <Badge color={s.color}>{s.label}</Badge>
                         {o.status === 'created' && (
-                          <Btn size="sm" onClick={() => changeStatus(o.id, 'accepted_by_store')}>Aceptar</Btn>
+                          <Btn size="sm" onClick={() => changeStatus(o.id, 'accepted_by_store')}>
+                            Aceptar
+                          </Btn>
                         )}
                         {o.status === 'accepted_by_store' && (
                           <Btn size="sm" variant="ghost" onClick={() => changeStatus(o.id, 'ready_for_delivery')}>
