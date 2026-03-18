@@ -1,6 +1,4 @@
-
-export type UserRole = 'consumer' | 'store' | 'delivery';
-
+export type UserRole    = 'consumer' | 'store' | 'delivery';
 export type OrderStatus =
   | 'created'
   | 'accepted_by_store'
@@ -9,9 +7,8 @@ export type OrderStatus =
   | 'delivered'
   | 'cancelled';
 
-
 export interface TokenPayload {
   userId: number;
-  email: string;
-  role: UserRole;
+  email:  string;
+  role:   UserRole;
 }

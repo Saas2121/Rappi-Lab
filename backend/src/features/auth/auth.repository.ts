@@ -2,10 +2,7 @@ import pool from '../../config/database';
 import { RegisterDTO } from './auth.dto';
 
 export async function findUserByEmail(email: string) {
-  const result = await pool.query(
-    'SELECT * FROM users WHERE email = $1',
-    [email]
-  );
+  const result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
   return result.rows[0] || null;
 }
 
@@ -21,9 +18,7 @@ export async function createUser(data: RegisterDTO & { hashedPassword: string })
 
 export async function createStore(userId: number, storeName: string) {
   const result = await pool.query(
-    `INSERT INTO stores (user_id, name)
-     VALUES ($1, $2)
-     RETURNING *`,
+    `INSERT INTO stores (user_id, name) VALUES ($1, $2) RETURNING *`,
     [userId, storeName]
   );
   return result.rows[0];

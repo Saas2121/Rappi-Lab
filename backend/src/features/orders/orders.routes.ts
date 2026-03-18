@@ -1,99 +1,34 @@
-import { Server } from '@hapi/hapi';
+import { Router } from 'express';
 import { authenticate, requireRole } from '../../common/middleware/auth.middleware';
-import {
-  createOrderHandler,
-  getMyOrdersHandler,
-  getAvailableOrdersHandler,
-  getMyDeliveriesHandler,
-  getOrderByIdHandler,
-  acceptOrderHandler,
-  declineOrderHandler,
-  updateOrderStatusHandler,
-  markDeliveredHandler,
-} from './orders.controller';
+import * as ordersController from './orders.controller';
 
-export function registerOrdersRoutes(server: Server) {
-  server.route([
-    // Consumer crea una orden
-    {
-      method: 'POST',
-      path: '/orders',
-      options: {
-        pre: [{ method: authenticate }, { method: requireRole('consumer') }],
-      },
-      handler: createOrderHandler,
-    },
-    // Consumer ve sus órdenes
-    {
-      method: 'GET',
-      path: '/orders/my',
-      options: {
-        pre: [{ method: authenticate }, { method: requireRole('consumer') }],
-      },
-      handler: getMyOrdersHandler,
-    },
-    // Delivery ve órdenes disponibles
-    {
-      method: 'GET',
-      path: '/orders/available',
-      options: {
-        pre: [{ method: authenticate }, { method: requireRole('delivery') }],
-      },
-      handler: getAvailableOrdersHandler,
-    },
-    // Delivery ve sus órdenes aceptadas
-    {
-      method: 'GET',
-      path: '/orders/my-deliveries',
-      options: {
-        pre: [{ method: authenticate }, { method: requireRole('delivery') }],
-      },
-      handler: getMyDeliveriesHandler,
-    },
-    // Detalle de una orden (cualquier usuario autenticado)
-    {
-      method: 'GET',
-      path: '/orders/{id}',
-      options: {
-        pre: [{ method: authenticate }],
-      },
-      handler: getOrderByIdHandler,
-    },
-    // Delivery acepta una orden
-    {
-      method: 'PATCH',
-      path: '/orders/{id}/accept',
-      options: {
-        pre: [{ method: authenticate }, { method: requireRole('delivery') }],
-      },
-      handler: acceptOrderHandler,
-    },
-    // Store cambia el estado de una orden
-    {
-      method: 'PATCH',
-      path: '/orders/{id}/status',
-      options: {
-        pre: [{ method: authenticate }, { method: requireRole('store') }],
-      },
-      handler: updateOrderStatusHandler,
-    },
-    // Delivery rechaza una orden
-    {
-      method: 'PATCH',
-      path: '/orders/{id}/decline',
-      options: {
-        pre: [{ method: authenticate }, { method: requireRole('delivery') }],
-      },
-      handler: declineOrderHandler,
-    },
-    // Delivery marca la orden como entregada
-    {
-      method: 'PATCH',
-      path: '/orders/{id}/delivered',
-      options: {
-        pre: [{ method: authenticate }, { method: requireRole('delivery') }],
-      },
-      handler: markDeliveredHandler,
-    },
-  ]);
-}
+const router = Router();
+
+// POST /orders
+router.post('/', authenticate, requireRole('consumer'), ordersController.createOrder);
+
+// GET /orders/my  ← rutas estáticas ANTES que /:id
+router.get('/my', authenticate, requireRole('consumer'), ordersController.getMyOrders);
+
+// GET /orders/available
+router.get('/available', authenticate, requireRole('delivery'), ordersController.getAvailableOrders);
+
+// GET /orders/my-deliveries
+router.get('/my-deliveries', authenticate, requireRole('delivery'), ordersController.getMyDeliveries);
+
+// GET /orders/:id
+router.get('/:id', authenticate, ordersController.getOrderById);
+
+// PATCH /orders/:id/status  (store)
+router.patch('/:id/status', authenticate, requireRole('store'), ordersController.updateOrderStatus);
+
+// PATCH /orders/:id/accept  (delivery)
+router.patch('/:id/accept', authenticate, requireRole('delivery'), ordersController.acceptOrder);
+
+// PATCH /orders/:id/decline  (delivery)
+router.patch('/:id/decline', authenticate, requireRole('delivery'), ordersController.declineOrder);
+
+// PATCH /orders/:id/delivered  (delivery)
+router.patch('/:id/delivered', authenticate, requireRole('delivery'), ordersController.markDelivered);
+
+export default router;

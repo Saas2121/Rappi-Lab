@@ -1,22 +1,12 @@
-import { Server } from '@hapi/hapi';
-import { register, login } from './auth.controller';
+import { Router } from 'express';
+import * as authController from './auth.controller';
 
-export function registerAuthRoutes(server: Server) {
-  server.route({
-    method: 'POST',
-    path: '/auth/register',
-    options: {
-      auth: false,
-    },
-    handler: register,
-  });
+const router = Router();
 
-  server.route({
-    method: 'POST',
-    path: '/auth/login',
-    options: {
-      auth: false,
-    },
-    handler: login,
-  });
-}
+// POST /auth/register
+router.post('/register', authController.register);
+
+// POST /auth/login
+router.post('/login', authController.login);
+
+export default router;

@@ -1,107 +1,107 @@
-import { Request, ResponseToolkit } from '@hapi/hapi';
+import { Request, Response } from 'express';
 import * as ordersService from './orders.service';
 
-export async function createOrderHandler(req: Request, h: ResponseToolkit) {
+export async function createOrder(req: Request, res: Response) {
   try {
-    const user = (req.auth.credentials as any).user;
-    const order = await ordersService.createOrder(user.userId, req.payload as any);
-    return h.response(order).code(201);
+    const order = await ordersService.createOrder(req.user!.userId, req.body);
+    res.status(201).json(order);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(400);
+    res.status(400).json({ message: err.message });
   }
 }
 
-export async function getMyOrdersHandler(req: Request, h: ResponseToolkit) {
+export async function getMyOrders(req: Request, res: Response) {
   try {
-    const user = (req.auth.credentials as any).user;
-    const orders = await ordersService.getMyOrders(user.userId);
-    return h.response(orders).code(200);
+    const orders = await ordersService.getMyOrders(req.user!.userId);
+    res.json(orders);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(500);
+    res.status(500).json({ message: err.message });
   }
 }
 
-export async function getOrdersByStoreHandler(req: Request, h: ResponseToolkit) {
+export async function getOrdersByStore(req: Request, res: Response) {
   try {
-    const user = (req.auth.credentials as any).user;
-    const storeId = parseInt(req.params.id);
-    const orders = await ordersService.getOrdersByStore(storeId, user.userId);
-    return h.response(orders).code(200);
+    const orders = await ordersService.getOrdersByStore(
+      parseInt(req.params.id),
+      req.user!.userId
+    );
+    res.json(orders);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(403);
+    res.status(403).json({ message: err.message });
   }
 }
 
-export async function getAvailableOrdersHandler(req: Request, h: ResponseToolkit) {
+export async function getAvailableOrders(_req: Request, res: Response) {
   try {
     const orders = await ordersService.getAvailableOrders();
-    return h.response(orders).code(200);
+    res.json(orders);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(500);
+    res.status(500).json({ message: err.message });
   }
 }
 
-export async function getMyDeliveriesHandler(req: Request, h: ResponseToolkit) {
+export async function getMyDeliveries(req: Request, res: Response) {
   try {
-    const user = (req.auth.credentials as any).user;
-    const orders = await ordersService.getMyDeliveries(user.userId);
-    return h.response(orders).code(200);
+    const orders = await ordersService.getMyDeliveries(req.user!.userId);
+    res.json(orders);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(500);
+    res.status(500).json({ message: err.message });
   }
 }
 
-export async function getOrderByIdHandler(req: Request, h: ResponseToolkit) {
+export async function getOrderById(req: Request, res: Response) {
   try {
-    const orderId = parseInt(req.params.id);
-    const order = await ordersService.getOrderById(orderId);
-    return h.response(order).code(200);
+    const order = await ordersService.getOrderById(parseInt(req.params.id));
+    res.json(order);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(404);
+    res.status(404).json({ message: err.message });
   }
 }
 
-export async function acceptOrderHandler(req: Request, h: ResponseToolkit) {
+export async function updateOrderStatus(req: Request, res: Response) {
   try {
-    const user = (req.auth.credentials as any).user;
-    const orderId = parseInt(req.params.id);
-    const order = await ordersService.acceptOrder(orderId, user.userId);
-    return h.response(order).code(200);
+    const order = await ordersService.updateStatus(
+      parseInt(req.params.id),
+      req.body.status
+    );
+    res.json(order);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(400);
+    res.status(400).json({ message: err.message });
   }
 }
 
-// Store actualiza el estado de una orden (accepted_by_store, ready_for_delivery)
-export async function updateOrderStatusHandler(req: Request, h: ResponseToolkit) {
+export async function acceptOrder(req: Request, res: Response) {
   try {
-    const orderId = parseInt(req.params.id);
-    const { status } = req.payload as { status: string };
-    const order = await ordersService.updateStatus(orderId, status as any);
-    return h.response(order).code(200);
+    const order = await ordersService.acceptOrder(
+      parseInt(req.params.id),
+      req.user!.userId
+    );
+    res.json(order);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(400);
+    res.status(400).json({ message: err.message });
   }
 }
 
-export async function markDeliveredHandler(req: Request, h: ResponseToolkit) {
+export async function declineOrder(req: Request, res: Response) {
   try {
-    const user    = (req.auth.credentials as any).user;
-    const orderId = parseInt(req.params.id);
-    const order   = await ordersService.markDelivered(orderId, user.userId);
-    return h.response(order).code(200);
+    const order = await ordersService.declineOrder(
+      parseInt(req.params.id),
+      req.user!.userId
+    );
+    res.json(order);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(400);
+    res.status(400).json({ message: err.message });
   }
 }
 
-export async function declineOrderHandler(req: Request, h: ResponseToolkit) {
+export async function markDelivered(req: Request, res: Response) {
   try {
-    const user = (req.auth.credentials as any).user;
-    const orderId = parseInt(req.params.id);
-    const order = await ordersService.declineOrder(orderId, user.userId);
-    return h.response(order).code(200);
+    const order = await ordersService.markDelivered(
+      parseInt(req.params.id),
+      req.user!.userId
+    );
+    res.json(order);
   } catch (err: any) {
-    return h.response({ message: err.message }).code(400);
+    res.status(400).json({ message: err.message });
   }
 }
