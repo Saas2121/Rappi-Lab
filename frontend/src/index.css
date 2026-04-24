@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap');
+@import 'leaflet/dist/leaflet.css';
 
 :root {
   --primary:     #FF5B2E;
@@ -23,7 +24,12 @@ body {
   min-height: 100vh;
 }
 
-/* scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--dark); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Leaflet dark fix */
+.leaflet-container {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}

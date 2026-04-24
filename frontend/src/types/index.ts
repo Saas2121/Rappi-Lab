@@ -1,11 +1,11 @@
-export type UserRole    = 'consumer' | 'store' | 'delivery';
-export type OrderStatus =
-  | 'created'
-  | 'accepted_by_store'
-  | 'ready_for_delivery'
-  | 'taken_by_delivery'
-  | 'delivered'
-  | 'cancelled';
+export type UserRole = 'consumer' | 'store' | 'delivery';
+
+// Lab 4: enum de estados alineado con el backend
+export enum OrderStatus {
+  CREATED     = 'Creado',
+  IN_DELIVERY = 'En entrega',
+  DELIVERED   = 'Entregado',
+}
 
 export interface User {
   id:    number;
@@ -35,7 +35,7 @@ export interface Order {
   consumer_id:      number;
   store_id:         number;
   delivery_user_id: number | null;
-  status:           OrderStatus;
+  status:           string;
   delivery_address: string;
   payment_method:   'cash' | 'card';
   total:            number;
@@ -43,6 +43,11 @@ export interface Order {
   store_name?:      string;
   consumer_name?:   string;
   items?:           OrderItem[];
+  // Lab 4: coordenadas del destino y posición del repartidor
+  dest_lat?:        number;
+  dest_lng?:        number;
+  delivery_lat?:    number;
+  delivery_lng?:    number;
 }
 
 export interface OrderItem {
@@ -59,4 +64,9 @@ export interface CartItem {
   name:      string;
   price:     number;
   quantity:  number;
+}
+
+export interface LatLng {
+  lat: number;
+  lng: number;
 }
