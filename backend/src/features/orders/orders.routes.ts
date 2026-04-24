@@ -15,13 +15,12 @@ router.get('/my-deliveries', authenticate, requireRole('delivery'), ordersContro
 // GET /orders/:id
 router.get('/:id', authenticate, ordersController.getOrderById);
 
-// Lab 4: delivery acepta orden → "En entrega"
 router.patch('/:id/accept', authenticate, requireRole('delivery'), ordersController.acceptOrder);
 
-// Lab 4: delivery actualiza posición
+
 router.patch('/:id/position', authenticate, requireRole('delivery'), ordersController.updatePosition);
 
-// Delivery declina
+
 router.patch('/:id/decline', authenticate, requireRole('delivery'), ordersController.declineOrder);
 
 export default router;

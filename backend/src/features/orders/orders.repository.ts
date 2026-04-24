@@ -114,12 +114,13 @@ export async function updateOrderStatus(orderId: number, status: OrderStatus) {
 
 // Lab 4: acepta la orden y cambia estado a "En entrega"
 export async function assignDelivery(orderId: number, deliveryUserId: number) {
-  const r = await pool.query(
+  await pool.query(
     `UPDATE orders SET delivery_user_id = $1, status = $2
-     WHERE id = $3 RETURNING *`,
+     WHERE id = $3`,
     [deliveryUserId, OrderStatus.IN_DELIVERY, orderId]
   );
-  return r.rows[0];
+  // Devolver la orden completa con coordenadas
+  return getOrderById(orderId);
 }
 
 // Lab 4: actualiza la posición del repartidor y verifica si llegó (< 5 metros)
