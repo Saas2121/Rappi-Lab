@@ -4,31 +4,24 @@ import * as ordersController from './orders.controller';
 
 const router = Router();
 
-// POST /orders
+// POST /orders — consumer crea orden con destino en mapa
 router.post('/', authenticate, requireRole('consumer'), ordersController.createOrder);
 
-// GET /orders/my  ← rutas estáticas ANTES que /:id
-router.get('/my', authenticate, requireRole('consumer'), ordersController.getMyOrders);
-
-// GET /orders/available
-router.get('/available', authenticate, requireRole('delivery'), ordersController.getAvailableOrders);
-
-// GET /orders/my-deliveries
+// Rutas estáticas ANTES que /:id
+router.get('/my',            authenticate, requireRole('consumer'), ordersController.getMyOrders);
+router.get('/available',     authenticate, requireRole('delivery'), ordersController.getAvailableOrders);
 router.get('/my-deliveries', authenticate, requireRole('delivery'), ordersController.getMyDeliveries);
 
 // GET /orders/:id
 router.get('/:id', authenticate, ordersController.getOrderById);
 
-// PATCH /orders/:id/status  (store)
-router.patch('/:id/status', authenticate, requireRole('store'), ordersController.updateOrderStatus);
-
-// PATCH /orders/:id/accept  (delivery)
+// Lab 4: delivery acepta orden → "En entrega"
 router.patch('/:id/accept', authenticate, requireRole('delivery'), ordersController.acceptOrder);
 
-// PATCH /orders/:id/decline  (delivery)
-router.patch('/:id/decline', authenticate, requireRole('delivery'), ordersController.declineOrder);
+// Lab 4: delivery actualiza posición
+router.patch('/:id/position', authenticate, requireRole('delivery'), ordersController.updatePosition);
 
-// PATCH /orders/:id/delivered  (delivery)
-router.patch('/:id/delivered', authenticate, requireRole('delivery'), ordersController.markDelivered);
+// Delivery declina
+router.patch('/:id/decline', authenticate, requireRole('delivery'), ordersController.declineOrder);
 
 export default router;

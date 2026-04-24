@@ -12,8 +12,7 @@ export async function createOrder(req: Request, res: Response) {
 
 export async function getMyOrders(req: Request, res: Response) {
   try {
-    const orders = await ordersService.getMyOrders(req.user!.userId);
-    res.json(orders);
+    res.json(await ordersService.getMyOrders(req.user!.userId));
   } catch (err: any) {
     res.status(500).json({ message: err.message });
   }
@@ -21,11 +20,7 @@ export async function getMyOrders(req: Request, res: Response) {
 
 export async function getOrdersByStore(req: Request, res: Response) {
   try {
-    const orders = await ordersService.getOrdersByStore(
-      parseInt(req.params.id),
-      req.user!.userId
-    );
-    res.json(orders);
+    res.json(await ordersService.getOrdersByStore(parseInt(req.params.id), req.user!.userId));
   } catch (err: any) {
     res.status(403).json({ message: err.message });
   }
@@ -33,8 +28,7 @@ export async function getOrdersByStore(req: Request, res: Response) {
 
 export async function getAvailableOrders(_req: Request, res: Response) {
   try {
-    const orders = await ordersService.getAvailableOrders();
-    res.json(orders);
+    res.json(await ordersService.getAvailableOrders());
   } catch (err: any) {
     res.status(500).json({ message: err.message });
   }
@@ -42,8 +36,7 @@ export async function getAvailableOrders(_req: Request, res: Response) {
 
 export async function getMyDeliveries(req: Request, res: Response) {
   try {
-    const orders = await ordersService.getMyDeliveries(req.user!.userId);
-    res.json(orders);
+    res.json(await ordersService.getMyDeliveries(req.user!.userId));
   } catch (err: any) {
     res.status(500).json({ message: err.message });
   }
@@ -51,32 +44,32 @@ export async function getMyDeliveries(req: Request, res: Response) {
 
 export async function getOrderById(req: Request, res: Response) {
   try {
-    const order = await ordersService.getOrderById(parseInt(req.params.id));
-    res.json(order);
+    res.json(await ordersService.getOrderById(parseInt(req.params.id)));
   } catch (err: any) {
     res.status(404).json({ message: err.message });
   }
 }
 
-export async function updateOrderStatus(req: Request, res: Response) {
+// Lab 4: acepta la orden → "En entrega"
+export async function acceptOrder(req: Request, res: Response) {
   try {
-    const order = await ordersService.updateStatus(
-      parseInt(req.params.id),
-      req.body.status
-    );
+    const order = await ordersService.acceptOrder(parseInt(req.params.id), req.user!.userId);
     res.json(order);
   } catch (err: any) {
     res.status(400).json({ message: err.message });
   }
 }
 
-export async function acceptOrder(req: Request, res: Response) {
+// Lab 4: actualiza posición del repartidor
+export async function updatePosition(req: Request, res: Response) {
   try {
-    const order = await ordersService.acceptOrder(
+    const { lat, lng } = req.body;
+    const result = await ordersService.updatePosition(
       parseInt(req.params.id),
-      req.user!.userId
+      req.user!.userId,
+      lng, lat
     );
-    res.json(order);
+    res.json(result);
   } catch (err: any) {
     res.status(400).json({ message: err.message });
   }
@@ -84,23 +77,7 @@ export async function acceptOrder(req: Request, res: Response) {
 
 export async function declineOrder(req: Request, res: Response) {
   try {
-    const order = await ordersService.declineOrder(
-      parseInt(req.params.id),
-      req.user!.userId
-    );
-    res.json(order);
-  } catch (err: any) {
-    res.status(400).json({ message: err.message });
-  }
-}
-
-export async function markDelivered(req: Request, res: Response) {
-  try {
-    const order = await ordersService.markDelivered(
-      parseInt(req.params.id),
-      req.user!.userId
-    );
-    res.json(order);
+    res.json(await ordersService.declineOrder(parseInt(req.params.id), req.user!.userId));
   } catch (err: any) {
     res.status(400).json({ message: err.message });
   }

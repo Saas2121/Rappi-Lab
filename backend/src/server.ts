@@ -7,5 +7,5 @@ app.listen(PORT, () => {
   console.log(`   Health check: http://localhost:${PORT}/health\n`);
 });
 
-// Exportamos app para Vercel serverless
+
 export default app;
